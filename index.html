@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 2 Lesson 17 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kantumruy Pro', 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .quiz-card { transition: all 0.3s ease; }
+        .option-btn { transition: all 0.2s; border: 2px solid #e2e8f0; }
+        .option-btn:hover:not(:disabled) { border-color: #6366f1; background-color: #f5f3ff; }
+        .option-btn.correct { border-color: #10b981; background-color: #ecfdf5; color: #065f46; }
+        .option-btn.incorrect { border-color: #ef4444; background-color: #fef2f2; color: #991b1b; }
+        .animate-fadeIn { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Header -->
+    <nav class="sticky top-0 z-50 bg-teal-600 text-white shadow-lg p-4">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-heartbeat text-2xl text-red-300"></i>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">KIIP L2 - Lesson 17</h1>
+                    <p class="text-xs text-teal-100">잠을 푹 자면 좋겠어요</p>
+                </div>
+            </div>
+            <div id="score-display" class="bg-teal-700 px-4 py-1 rounded-full text-sm font-bold">
+                ពិន្ទុ: 0/30
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto mt-6 px-4">
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+            <div id="progress-bar" class="bg-teal-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container">
+            <!-- Start Screen -->
+            <div id="start-screen" class="bg-white rounded-3xl shadow-xl p-8 text-center">
+                <div class="w-24 h-24 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-6 text-teal-600">
+                    <i class="fas fa-stethoscope text-4xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold mb-4">តេស្តសមត្ថភាពមេរៀនទី ១៧</h2>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    មេរៀននេះផ្តោតលើពាក្យសព្ទអំពី "សុខភាព និងអាការៈជំងឺ" <br>
+                    និងវេយ្យាករណ៍ <span class="font-bold text-teal-600">-으면 좋겠다</span> និង <span class="font-bold text-teal-600">-에</span>។
+                </p>
+                <button onclick="quizManager.start()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-2xl shadow-lg transform active:scale-95 transition-all text-xl">
+                    ចាប់ផ្តើមធ្វើតេស្ត
+                </button>
+            </div>
+        </div>
+
+        <!-- Power-ups Bar -->
+        <div id="powerups" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-full max-w-md px-4 flex justify-between gap-2 z-40">
+            <button onclick="quizManager.usePowerUp('translate')" class="power-btn flex-1 bg-white border-2 border-teal-500 rounded-xl py-2 px-1 text-xs font-bold shadow-lg flex flex-col items-center">
+                <i class="fas fa-language text-teal-600 mb-1"></i> បកប្រែសំណួរ
+            </button>
+            <button onclick="quizManager.usePowerUp('fiftyFifty')" class="power-btn flex-1 bg-white border-2 border-green-500 rounded-xl py-2 px-1 text-xs font-bold shadow-lg flex flex-col items-center">
+                <i class="fas fa-adjust text-green-600 mb-1"></i> កាត់ ៥០/៥០
+            </button>
+            <button onclick="quizManager.usePowerUp('hint')" class="power-btn flex-1 bg-white border-2 border-orange-500 rounded-xl py-2 px-1 text-xs font-bold shadow-lg flex flex-col items-center">
+                <i class="fas fa-eye text-orange-600 mb-1"></i> បកប្រែចម្លើយ
+            </button>
+        </div>
+    </main>
+
+    <script>
+        const quizData = [
+            // Part 1: Vocabulary & Grammar (1-10)
+            {
+                q: "다음에 들어갈 알맞은 말을 고르세요.\n가: 어디가 아파요?\n나: 어제부터 (      )이/가 나고 목도 아파요.",
+                options: ["기침", "열", "콧물", "두통"],
+                correct: 1,
+                translation: "ជ្រើសរើសពាក្យដែលត្រឹមត្រូវបំពេញក្នុងចន្លោះ៖\nក៖ តើអ្នកឈឺនៅត្រង់ណា?\nខ៖ តាំងពីម្សិលមិញមក ខ្ញុំមាន (........) ហើយឈឺកទៀតផង។",
+                optTrans: ["ក្អក", "គ្រុនក្តៅ", "ហៀរសំបោរ", "ឈឺក្បាល"],
+                explain: "<b>열이 나다</b> មានន័យថា គ្រុនក្តៅ ឬឡើងកម្ដៅខ្លួន។ វាជាអាការៈទូទៅនៅពេលមានជំងឺផ្ដាសាយ។",
+                audio: "어제부터 열이 나고 목도 아파요."
+            },
+            {
+                q: "밑줄 친 부분과 뜻이 비슷한 것을 고르세요.\n건강을 위해서 <u>규칙적으로</u> 운동을 해요.",
+                options: ["가끔", "열심히", "알맞게", "제때에"],
+                correct: 3,
+                translation: "ជ្រើសរើសពាក្យដែលមានន័យស្រដៀងនឹងពាក្យគូសបន្ទាត់ក្រោម៖\nដើម្បីសុខភាព ខ្ញុំហាត់ប្រាណ <u>ឱ្យបានទៀងទាត់</u>។",
+                optTrans: ["ជួនកាល", "យ៉ាងសកម្ម/ខ្លាំង", "ឱ្យបានសមស្រប", "ឱ្យបានទាន់ពេល/ទៀងទាត់"],
+                explain: "<b>규칙적으로</b> (យ៉ាងទៀងទាត់) មានន័យស្រដៀងនឹង <b>제때에</b> (ឱ្យត្រូវតាមពេល/ទៀងទាត់) ក្នុងបរិបទនៃការថែទាំសុខភាព។",
+                audio: "건강을 위해서 규칙적으로 운동을 해요."
+            },
+            {
+                q: "가: 약은 어떻게 먹어야 돼요?\n나: 하루 (      ) 세 번, 식사 후에 드세요.",
+                options: ["에", "의", "를", "가"],
+                correct: 0,
+                translation: "បំពេញចន្លោះឱ្យត្រឹមត្រូវ៖\nក៖ តើត្រូវលេបថ្នាំយ៉ាងដូចម្តេច?\nខ៖ លេប (........) ៣ដង ក្នុងមួយថ្ងៃ ក្រោយពេលបាយ។",
+                optTrans: ["ក្នុង/ក្នុងរយៈពេល (ឯកតានៃការវាស់វែង)", "(ឈ្នាប់បញ្ជាក់កម្មសិទ្ធិ)", "(ឈ្នាប់កម្មបទ)", "(ឈ្នាប់ប្រធាន)"],
+                explain: "វេយ្យាករណ៍ <b>-에</b> ប្រើជាមួយពាក្យបញ្ជាក់ពេលវេលា (ថ្ងៃ សប្តាហ៍ ខែ) ដើម្បីប្រាប់ពីចំនួនដង ឬដង់ស៊ីតេនៃសកម្មភាព។",
+                audio: "하루에 세 번, 식사 후에 드세요."
+            },
+            {
+                q: "가: 기침이 너무 심해요.\n나: 그럼 따뜻한 물을 많이 마시고 (      ) 좋겠어요.",
+                options: ["쉬면", "쉰", "쉬고", "쉬어서"],
+                correct: 0,
+                translation: "បំពេញវេយ្យាករណ៍ឱ្យត្រឹមត្រូវ៖\nក៖ ខ្ញុំក្អកខ្លាំងណាស់។\nខ៖ បើដូច្នោះ គួរតែផឹកទឹកក្តៅឱ្យបានច្រើន ហើយ (........) វាជាការល្អ។",
+                optTrans: ["ប្រសិនបើសម្រាក (នឹងល្អ)", "បានសម្រាក (អតីត)", "សម្រាក ហើយ...", "ព្រោះសម្រាក"],
+                explain: "វេយ្យាករណ៍ <b>-으면 좋겠다</b> ប្រើសម្រាប់បង្ហាញពីបំណងប្រាថ្នា ឬការផ្ដល់យោបល់ដែលចង់ឱ្យរឿងអ្វីមួយកើតឡើង។",
+                audio: "따뜻한 물을 많이 마시고 쉬면 좋겠어요."
+            },
+            {
+                q: "다음에 들어갈 알맞은 말을 고르세요.\n감기에 걸렸을 때는 (      )을/를 푹 자는 것이 중요해요.",
+                options: ["기침", "약", "잠", "운동"],
+                correct: 2,
+                translation: "ជ្រើសរើសពាក្យត្រឹមត្រូវ៖\nនៅពេលកើតផ្ដាសាយ ការគេង (........) ឱ្យបានស្កប់ស្កល់គឺពិតជាសំខាន់ណាស់។",
+                optTrans: ["ក្អក", "ថ្នាំ", "ការគេង", "ការហាត់ប្រាណ"],
+                explain: "<b>잠을 자다</b> គឺជាឃ្លាសម្រាប់និយាយពីការគេង។ <b>푹 자다</b> មានន័យថា គេងឱ្យបានស្កប់ស្កល់។",
+                audio: "잠을 푹 자는 것이 중요해요."
+            },
+            {
+                q: "가: 주말에 계획이 있어요?\n나: 네, 이번 주말에는 집에서 (      ) 좋겠어요.",
+                options: ["쉬면", "쉬니까", "쉬어서", "쉬었으면"],
+                correct: 3,
+                translation: "ជ្រើសរើសចម្លើយដែលត្រឹមត្រូវបំផុត៖\nក៖ តើចុងសប្តាហ៍នេះមានគម្រោងអ្វីទេ?\nខ៖ បាទ ចុងសប្តាហ៍នេះ ខ្ញុំប្រាថ្នាចង់ (........) នៅផ្ទះ។",
+                optTrans: ["ប្រសិនបើសម្រាក", "ព្រោះសម្រាក", "ដោយសារសម្រាក", "ប្រសិនបើបានសម្រាក (ប្រាថ្នាខ្លាំង)"],
+                explain: "<b>-었/았으면 좋겠다</b> ប្រើសម្រាប់បញ្ជាក់ពីបំណងប្រាថ្នាដែលចង់ឱ្យសម្រេចបានខ្លាំង ឬសង្ឃឹមយ៉ាងខ្លាំង។",
+                audio: "이번 주말에는 집에서 쉬었으면 좋겠어요."
+            },
+            {
+                q: "가: 한국어 공부가 힘들지요?\n나: 네, 한국어를 (      ) 좋겠어요.",
+                options: ["잘하면", "잘하러", "잘하고", "잘해서"],
+                correct: 0,
+                translation: "បំពេញចន្លោះ៖\nក៖ រៀនភាសាកូរ៉េពិបាកមែនទេ?\nខ៖ បាទ ខ្ញុំចង់ (........) ភាសាកូរ៉េឱ្យបានពូកែ។",
+                optTrans: ["ប្រសិនបើធ្វើបានល្អ (ចង់ឱ្យ)", "ដើម្បីធ្វើឱ្យល្អ", "ធ្វើឱ្យល្អ ហើយ...", "ព្រោះធ្វើឱ្យល្អ"],
+                explain: "<b>잘하면 좋겠다</b> មានន័យថា 'ចង់ឱ្យពូកែ/ចង់ធ្វើឱ្យបានល្អ'។",
+                audio: "한국어를 잘하면 좋겠어요."
+            },
+            {
+                q: "다음에 들어갈 알맞은 조사를 고르세요.\n일주일(      ) 한 번 건강 검진을 받아요.",
+                options: ["가", "를", "에", "로"],
+                correct: 2,
+                translation: "ជ្រើសរើសឈ្នាប់ដែលត្រឹមត្រូវ៖\nក្នុងមួយសប្តាហ៍ (........) ម្តង ខ្ញុំទទួលការពិនិត្យសុខភាព។",
+                optTrans: ["(ឈ្នាប់ប្រធាន)", "(ឈ្នាប់កម្មបទ)", "ក្នុង/ក្នុងរយៈពេល", "តាមរយៈ/ទៅកាន់"],
+                explain: "ប្រើ <b>-에</b> បន្ទាប់ពីពាក្យបញ្ជាក់ពេលវេលា ដើម្បីបង្ហាញពីដង់ស៊ីតេ (ក្នុងមួយសប្តាហ៍ម្តង = 일주일에 한 번)។",
+                audio: "일주일에 한 번 건강 검진을 받아요."
+            },
+            {
+                q: "가: 요즘 날씨가 너무 덥네요.\n나: 맞아요. 빨리 비가 (      ) 좋겠어요.",
+                options: ["오면", "오고", "와서", "오니까"],
+                correct: 0,
+                translation: "បំពេញចន្លោះ៖\nក៖ ជួបនេះអាកាសធាតុក្តៅខ្លាំងណាស់ណ៎។\nខ៖ ពិតមែនហើយ ខ្ញុំចង់ឱ្យភ្លៀង (........) ឆាប់ៗ។",
+                optTrans: ["ប្រសិនបើធ្លាក់ (ចង់ឱ្យ)", "ធ្លាក់ ហើយ...", "ធ្លាក់ ពីព្រោះ", "ធ្លាក់ ដូច្នេះ"],
+                explain: "<b>비가 오면 좋겠다</b> មានន័យថា 'ចង់ឱ្យភ្លៀងធ្លាក់'។",
+                audio: "빨리 비가 오면 좋겠어요."
+            },
+            {
+                q: "가: 어디가 안 좋으세요?\n나: 배가 아프고 (      )을/를 계속 해요.",
+                options: ["콧물", "설사", "두통", "치통"],
+                correct: 1,
+                translation: "តើអាការៈជំងឺមួយណាដែលត្រឹមត្រូវតាមសាច់រឿង?\nក៖ តើអ្នកមិនស្រួលត្រង់ណា?\nខ៖ ខ្ញុំឈឺពោះ ហើយ (........) ជាបន្តបន្ទាប់។",
+                optTrans: ["ហៀរសំបោរ", "រាគ", "ឈឺក្បាល", "ឈឺធ្មេញ"],
+                explain: "ឈឺពោះ (배가 아프다) តែងតែមកជាមួយអាការៈ <b>설사</b> (រាគ)។",
+                audio: "배가 아프고 설사를 계속 해요."
+            },
+
+            // Part 2: Reading Comprehension (11-25)
+            {
+                q: "[11-12] 다음 글을 읽고 물음에 답하세요.\n\n저는 요즘 건강이 안 좋습니다. 밤에 잠을 잘 못 자고 낮에는 아주 피곤합니다. 그래서 오늘부터 운동을 시작하려고 합니다. 일주일에 세 번은 꼭 운동을 할 것입니다. 그리고 물도 많이 마시고 잠도 일찍 자면 좋겠습니다.\n\n11. 이 사람은 요즘 왜 피곤합니까?",
+                options: ["운동을 너무 많이 해서", "밤에 잠을 잘 못 자서", "물을 많이 마셔서", "낮에 잠을 많이 자서"],
+                correct: 1,
+                translation: "អានអត្ថបទ រួចឆ្លើយសំណួរ៖\n១១. ហេតុអ្វីបានជាមនុស្សម្នាក់នេះហត់នឿយនៅពេលថ្ងៃ?",
+                optTrans: ["ព្រោះហាត់ប្រាណច្រើនពេក", "ព្រោះយប់ឡើងគេងមិនសូវលក់", "ព្រោះផឹកទឹកច្រើន", "ព្រោះថ្ងៃឡើងគេងច្រើន"],
+                explain: "ក្នុងអត្ថបទសរសេរថា '밤에 잠을 잘 못 자고 낮에는 아주 피곤합니다'។",
+                audio: "밤에 잠을 잘 못 자고 낮에는 아주 피곤합니다."
+            },
+            {
+                q: "12. 이 사람의 계획으로 맞지 않는 것은 무엇입니까?",
+                options: ["운동을 시작할 것입니다.", "일주일에 세 번 운동을 할 것입니다.", "물을 적게 마실 것입니다.", "잠을 일찍 자려고 합니다."],
+                correct: 2,
+                translation: "១២. តើចំណុចណា 'មិនមែន' ជាគម្រោងរបស់គេ?",
+                optTrans: ["នឹងចាប់ផ្តើមហាត់ប្រាណ", "នឹងហាត់ប្រាណ ៣ដង ក្នុងមួយសប្តាហ៍", "នឹងផឹកទឹកឱ្យបានតិច", "នឹងព្យាយាមគេងឱ្យបានលឿន"],
+                explain: "គេនិយាយថា '물도 많이 마시고' (ផឹកទឹកឱ្យច្រើន) មិនមែន '적게' (តិច) ទេ។",
+                audio: "물도 많이 마시고 잠도 일찍 자면 좋겠습니다."
+            },
+            {
+                q: "13. 다음 문장의 의미와 같은 것은?\n'빨리 건강이 좋아지면 좋겠어요.'",
+                options: ["건강이 아주 좋아요.", "건강이 좋아질 것 같아요.", "건강이 좋아지기를 바라요.", "건강이 나빠지면 안 돼요."],
+                correct: 2,
+                translation: "ជ្រើសរើសប្រយោគដែលមានន័យដូចគ្នា៖\n'ខ្ញុំចង់ឱ្យសុខភាពឆាប់ធូរស្រាលឡើងវិញ។'",
+                optTrans: ["សុខភាពល្អណាស់", "គិតថាប្រហែលជានឹងធូរស្រាល", "សង្ឃឹម/ប្រាថ្នាឱ្យសុខភាពធូរស្រាល", "មិនត្រូវឱ្យសុខភាពមិនល្អទេ"],
+                explain: "<b>-으면 좋겠다</b> មានន័យស្មើនឹងការបួងសួង ឬសង្ឃឹម <b>-기를 바라다</b>។",
+                audio: "건강이 좋아지기를 바라요."
+            },
+            {
+                q: "14. 다음 단어와 관계있는 것은?\n[ 콧물, 기침, 열, 목이 아프다 ]",
+                options: ["두통", "감기", "치통", "설사"],
+                correct: 1,
+                translation: "តើពាក្យទាំងនេះពាក់ព័ន្ធនឹងជំងឺអ្វី?\n[ ហៀរសំបោរ, ក្អក, គ្រុនក្តៅ, ឈឺក ]",
+                optTrans: ["ឈឺក្បាល", "ផ្ដាសាយ", "ឈឺធ្មេញ", "រាគ"],
+                explain: "រោគសញ្ញាទាំងនេះគឺជាអាការៈរបស់ជំងឺ <b>감기</b> (ផ្ដាសាយ)។",
+                audio: "콧물, 기침, 열은 감기 증상입니다."
+            },
+            {
+                q: "15. 빈칸에 들어갈 가장 알맞은 단어는?\n약국에 가서 (      )을/를 사 먹었습니다.",
+                options: ["음식", "선물", "감기약", "화장품"],
+                correct: 2,
+                translation: "តើពាក្យណាត្រឹមត្រូវសម្រាប់ដាក់ក្នុងចន្លោះ?\nខ្ញុំបានទៅឱសថស្ថាន ហើយទិញ (........) លេប។",
+                optTrans: ["អាហារ", "កាដូ", "ថ្នាំផ្ដាសាយ", "គ្រឿងសម្អាង"],
+                explain: "នៅឯ 약국 (ឱសថស្ថាន) គឺសម្រាប់ទិញ <b>약</b> (ថ្នាំ)។",
+                audio: "약국에 가서 감기약을 사 먹었습니다."
+            },
+            {
+                q: "16. 다음 글의 제목으로 알맞은 것은?\n\n건강을 위해서 규칙적인 생활이 중요합니다. 아침, 점심, 저녁을 제때 먹어야 합니다. 그리고 하루에 30분 이상 운동을 하는 것이 좋습니다.",
+                options: ["운동의 종류", "건강을 지키는 방법", "음식 만드는 법", "병원의 종류"],
+                correct: 1,
+                translation: "ជ្រើសរើសចំណងជើងដែលសមស្របសម្រាប់អត្ថបទ៖\nដើម្បីសុខភាព ការរស់នៅទៀងទាត់គឺសំខាន់ណាស់។ ត្រូវញ៉ាំបាយព្រឹក ថ្ងៃ ត្រង់ និងល្ងាចឱ្យបានទៀងពេល។ ហើយការហាត់ប្រាណលើសពី ៣០នាទីក្នុងមួយថ្ងៃគឺជារឿងល្អ។",
+                optTrans: ["ប្រភេទនៃការហាត់ប្រាណ", "វិធីថែរក្សាសុខភាព", "របៀបធ្វើម្ហូប", "ប្រភេទមន្ទីរពេទ្យ"],
+                explain: "អត្ថបទនេះណែនាំអំពីការរស់នៅ និងញ៉ាំអាហារដើម្បីសុខភាព ដូច្នេះវាគឺជា <b>건강을 지키는 방법</b> (វិធីរក្សាសុខភាព)។",
+                audio: "건강을 지키는 방법에 대한 글입니다."
+            },
+            {
+                q: "17. 다음 문장을 완성하세요.\n가: 눈이 너무 아파요.\n나: 그럼 (      )에 가 보세요.",
+                options: ["치과", "내과", "안과", "정형외과"],
+                correct: 2,
+                translation: "បំពេញចន្លោះ៖\nក៖ ខ្ញុំឈឺភ្នែកខ្លាំងណាស់។\nខ៖ បើដូច្នោះ សូមទៅសាកល្បងនៅ (........)។",
+                optTrans: ["ពេទ្យធ្មេញ", "ពេទ្យរោគក្នុង", "ពេទ្យភ្នែក", "ពេទ្យឆ្អឹង"],
+                explain: "<b>안과</b> គឺជាមន្ទីរពេទ្យសម្រាប់ព្យាបាលភ្នែក (눈)។",
+                audio: "안과에 가 보세요."
+            },
+            {
+                q: "18. 밑줄 친 표현이 틀린 것을 고르세요.",
+                options: ["일주일에 두 번 운동해요.", "한 달에 한 번 고향에 가요.", "하루를 세 번 약을 먹어요.", "한 시간에 한 번 스트레칭을 해요."],
+                correct: 2,
+                translation: "ជ្រើសរើសប្រយោគដែល 'ខុស'៖",
+                optTrans: ["ហាត់ប្រាណ ២ដង ក្នុងមួយសប្តាហ៍", "ទៅស្រុកកំណើត ម្តង ក្នុងមួយខែ", "លេបថ្នាំ ៣ដង (ប្រើឈ្នាប់ខុស)", "ធ្វើលំហាត់ប្រាណយឺតៗ ម្តង ក្នុងមួយម៉ោង"],
+                explain: "ត្រូវប្រើ <b>하루에 세 번</b> (ក្នុងមួយថ្ងៃ ៣ដង) មិនមែន '하루를' ទេ។",
+                audio: "하루를 세 번이 아니라 하루에 세 번이 맞습니다."
+            },
+            {
+                q: "19. 글의 내용과 같은 것을 고르세요.\n\n어제부터 머리가 아파서 잠을 못 잤습니다. 오늘 아침에는 열도 많이 났습니다. 그래서 회사에 안 가고 집에서 푹 쉬었습니다. 내일은 건강이 좋아지면 좋겠습니다.",
+                options: ["이 사람은 어제 잠을 잘 잤습니다.", "이 사람은 오늘 회사에 갔습니다.", "이 사람은 지금 열이 없습니다.", "이 사람은 내일 몸이 나아지기를 바랍니다."],
+                correct: 3,
+                translation: "ជ្រើសរើសចម្លើយដែល 'ត្រូវ' ទៅនឹងអត្ថបទ៖\nតាំងពីម្សិលមិញ ខ្ញុំឈឺក្បាលគេងមិនលក់ទេ។ ព្រឹកនេះឡើងកម្ដៅខ្លាំងទៀត។ ដូច្នេះខ្ញុំមិនបានទៅធ្វើការទេ ហើយសម្រាកនៅផ្ទះ។ ខ្ញុំសង្ឃឹមថាស្អែកសុខភាពនឹងល្អឡើងវិញ។",
+                optTrans: ["ម្សិលមិញគេងលក់ស្រួល", "ថ្ងៃនេះបានទៅធ្វើការ", "ឥឡូវនេះអត់មានគ្រុនក្តៅទេ", "គេសង្ឃឹមថាស្អែករាងកាយនឹងធូរស្រាល"],
+                explain: "ឃ្លា '건강이 좋아지면 좋겠습니다' បញ្ជាក់ពីការសង្ឃឹមឱ្យធូរស្រាលនៅថ្ងៃស្អែក។",
+                audio: "내일은 건강이 좋아지면 좋겠습니다."
+            },
+            {
+                q: "20. 다음 중 '스트레칭'에 대한 설명으로 맞는 것은?",
+                options: ["약을 먹는 것입니다.", "잠을 자는 것입니다.", "몸을 펴서 근육을 푸는 운동입니다.", "음식을 많이 먹는 것입니다."],
+                correct: 2,
+                translation: "តើការរៀបរាប់មួយណាត្រូវនឹងពាក្យ 'ស្ទីតឈីង' (Stretching)?",
+                optTrans: ["គឺជាការលេបថ្នាំ", "គឺជាការគេង", "គឺជាការហាត់ប្រាណពន្លាតរាងកាយដើម្បីបន្ធូរសាច់ដុំ", "គឺជាការញ៉ាំអាហារឱ្យច្រើន"],
+                explain: "<b>스트레칭</b> គឺជាការហាត់ប្រាណបែបពន្លាតរាងកាយ។",
+                audio: "스트레칭은 몸을 펴는 운동입니다."
+            },
+            {
+                q: "21. 가: 다리가 부러진 것 같아요.\n나: 그럼 (      )에 가서 엑스레이를 찍어 보세요.",
+                options: ["안과", "이비인후과", "정형외과", "내과"],
+                correct: 2,
+                translation: "បំពេញចន្លោះ៖\nក៖ ដូចជាបាក់ជើងហើយមើលទៅ។\nខ៖ បើដូច្នោះ ទៅ (........) ដើម្បីថតកាំរស្មីអិច (X-ray) មើលទៅ។",
+                optTrans: ["ពេទ្យភ្នែក", "ពេទ្យត្រចៀក ច្រមុះ បំពង់ក", "ពេទ្យឆ្អឹង", "ពេទ្យរោគក្នុង"],
+                explain: "<b>정형외과</b> គឺជាផ្នែកព្យាបាលឆ្អឹង និងសន្លាក់។",
+                audio: "정형외과에 가서 엑스레이를 찍어 보세요."
+            },
+            {
+                q: "22. 다음 문장을 완성하세요.\n'일이 빨리 (      ) 좋겠어요. 너무 피곤해요.'",
+                options: ["끝나면", "끝나고", "끝나서", "끝나니까"],
+                correct: 0,
+                translation: "បំពេញចន្លោះ៖\n'ចង់ឱ្យការងារឆាប់ (........) ណាស់។ ហត់ខ្លាំងណាស់។'",
+                optTrans: ["ប្រសិនបើចប់ (នឹងល្អ)", "ចប់ ហើយ...", "ព្រោះចប់", "ចប់ ដូច្នេះ"],
+                explain: "ប្រើ <b>-으면 좋겠다</b> ដើម្បីបង្ហាញបំណងប្រាថ្នា។",
+                audio: "일이 빨리 끝나면 좋겠어요."
+            },
+            {
+                q: "23. '몸이 붓다'의 의미는 무엇입니까?",
+                options: ["몸이 가벼워지다", "몸이 커지거나 부풀어 오르다", "몸이 시원해지다", "몸이 따뜻해지다"],
+                correct: 1,
+                translation: "តើពាក្យ '몸이 붓다' (ហើមខ្លួន) មានន័យដូចម្តេច?",
+                optTrans: ["ខ្លួនស្រាល", "ខ្លួនឡើងរីក ឬប៉ោងឡើង", "ខ្លួនត្រជាក់ស្រួល", "ខ្លួនក្តៅឧណ្ហៗ"],
+                explain: "<b>붓다</b> មានន័យថា ហើម (Swell)។",
+                audio: "몸이 붓다는 몸이 부풀어 오르는 것입니다."
+            },
+            {
+                q: "24. 빈칸에 들어갈 조사로 알맞은 것은?\n'한 달(      ) 두 번 고향 친구를 만나요.'",
+                options: ["가", "를", "의", "에"],
+                correct: 3,
+                translation: "ជ្រើសរើសឈ្នាប់ត្រឹមត្រូវ៖\nជួបមិត្តភក្តិរួមជាតិ ២ដង (........) ក្នុងមួយខែ។",
+                optTrans: ["(ឈ្នាប់ប្រធាន)", "(ឈ្នាប់កម្មបទ)", "(ឈ្នាប់កម្មសិទ្ធិ)", "ក្នុង/ក្នុងរយៈពេល"],
+                explain: "ប្រើ <b>-에</b> បន្ទាប់ពីពាក្យបញ្ជាក់ពេលវេលា ដើម្បីប្រាប់ចំនួនដង។",
+                audio: "한 달에 두 번 친구를 만나요."
+            },
+            {
+                q: "25. '푹 쉬다'와 의미가 가장 가까운 것은?",
+                options: ["열심히 일하다", "충분히 휴식하다", "빨리 뛰다", "많이 먹다"],
+                correct: 1,
+                translation: "តើពាក្យណាមានន័យកៀកនឹង '푹 쉬다'?",
+                optTrans: ["ធ្វើការខ្លាំង", "សម្រាកឱ្យបានគ្រប់គ្រាន់", "រត់ឱ្យលឿន", "ញ៉ាំឱ្យច្រើន"],
+                explain: "<b>푹 쉬다</b> មានន័យថា សម្រាកឱ្យបានពេញលេញ/គ្រប់គ្រាន់ (충분히 휴식하다)។",
+                audio: "푹 쉬다는 충분히 휴식하는 것입니다."
+            },
+
+            // Part 3: Culture & Society (26-30)
+            {
+                q: "26. 한국 사람들이 감기에 걸렸을 때 마시는 차가 아닌 것은?",
+                options: ["생강차", "유자차", "대추차", "콜라"],
+                correct: 3,
+                translation: "តើភេសជ្ជៈមួយណាដែលជនជាតិកូរ៉េ 'មិន' ផឹកនៅពេលមានផ្ដាសាយ?",
+                optTrans: ["ទឹកខ្ញី", "ទឹកក្រូចយូហ្សា", "ទឹកកツម៉ា (Jujube)", "កូកាកូឡា"],
+                explain: "ទឹកខ្ញី យូហ្សា និងកツម៉ា ជាឱសថបុរាណ តែ <b>콜라</b> មិនមែនទេ។",
+                audio: "감기에 걸렸을 때 콜라를 마시지는 않습니다."
+            },
+            {
+                q: "27. 한국의 '민간요법'에 대한 설명으로 맞는 것은?",
+                options: ["병원에서 수술을 하는 것입니다.", "약국에서 비싼 약을 사는 것입니다.", "집에서 간단하게 치료하는 전통적인 방법입니다.", "운동장에서 운동을 하는 것입니다."],
+                correct: 2,
+                translation: "តើអ្វីទៅជា 'មីនកាន់យ៉ូប៊ប' (민간요법 - ឱសថបុរាណតាមផ្ទះ)?",
+                optTrans: ["ការវះកាត់នៅមន្ទីរពេទ្យ", "ការទិញថ្នាំថ្លៃនៅឱសថស្ថាន", "វិធីព្យាបាលបែបប្រពៃណីងាយៗនៅតាមផ្ទះ", "ការហាត់ប្រាណនៅទីលាន"],
+                explain: "<b>민간요법</b> គឺជាវិធីព្យាបាលដែលតៗគ្នាពីចាស់ទុំតាមរយៈអាហារ ឬរុក្ខជាតិ។",
+                audio: "민간요법은 집에서 하는 간단한 치료 방법입니다."
+            },
+            {
+                q: "28. 목이 아플 때 한국 사람들이 자주 먹는 음식은 무엇입니까?",
+                options: ["배숙 (배와 꿀)", "매운 떡볶이", "아이스크림", "라면"],
+                correct: 0,
+                translation: "តើអាហារអ្វីដែលជនជាតិកូរ៉េញ៉ាំនៅពេលឈឺក?",
+                optTrans: ["ផ្លែភា (Pear) និងទឹកឃ្មុំ", "តុកបូគីហិរ", "ការ៉េម", "មីកញ្ចប់"],
+                explain: "ផ្លែភាស្ងោរជាមួយទឹកឃ្មុំ (배숙) ជួយបន្ធូរអាការៈឈឺក និងក្អក។",
+                audio: "목이 아플 때는 배와 꿀을 같이 먹으면 좋습니다."
+            },
+            {
+                q: "29. 한국에서 약을 사려면 어디에 가야 합니까?",
+                options: ["은행", "약국", "우체국", "도서관"],
+                correct: 1,
+                translation: "នៅកូរ៉េ ប្រសិនបើចង់ទិញថ្នាំ តើត្រូវទៅកន្លែងណា?",
+                optTrans: ["ធនាគារ", "ឱសថស្ថាន (Pharmacy)", "ប្រៃសណីយ៍", "បណ្ណាល័យ"],
+                explain: "<b>약국</b> គឺជាកន្លែងសម្រាប់លក់ថ្នាំ។",
+                audio: "약을 사려면 약국에 가야 합니다."
+            },
+            {
+                q: "30. 배가 아플 때 한국 어머니들이 하는 민간요법은 무엇입니까?",
+                options: ["다리를 주무릅니다.", "머리를 감겨 줍니다.", "배를 따뜻하게 만져 줍니다 (약손).", "귀를 만집니다."],
+                correct: 2,
+                translation: "តើវិធីបុរាណអ្វីដែលម្តាយជនជាតិកូរ៉េធ្វើនៅពេលកូនឈឺពោះ?",
+                optTrans: ["ច្របាច់ជើង", "កក់សក់ឱ្យ", "អង្អែលពោះឱ្យក្តៅ (ដៃទិព្វ/យ៉ាក់ស៊ុន)", "កាន់ត្រចៀក"],
+                explain: "ម្តាយតែងតែអង្អែលពោះកូន រួចនិយាយថា '엄마 손은 약손' (ដៃម៉ាក់ជាដៃទិព្វ) ដើម្បីឱ្យបាត់ឈឺពោះ។",
+                audio: "배를 따뜻하게 만져 주면 배가 덜 아픕니다."
+            }
+        ];
+
+        const quizManager = {
+            currentIndex: 0,
+            score: 0,
+            isAnswered: false,
+            userAnswers: [],
+            powerUps: { translate: false, fiftyFifty: false, hint: false },
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('powerups').classList.remove('hidden');
+                this.renderQuestion();
+            },
+
+            renderQuestion() {
+                this.isAnswered = false;
+                const data = quizData[this.currentIndex];
+                const container = document.getElementById('quiz-container');
+                
+                const progress = ((this.currentIndex) / quizData.length) * 100;
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+                document.getElementById('score-display').innerText = `ពិន្ទុ: ${this.score}/${quizData.length}`;
+
+                let optionsHtml = data.options.map((opt, idx) => `
+                    <button onclick="quizManager.checkAnswer(${idx})" id="opt-${idx}" class="option-btn w-full p-4 rounded-2xl text-left bg-white shadow-sm mb-3 flex items-start space-x-3">
+                        <span class="bg-gray-100 text-gray-500 w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-bold">${idx + 1}</span>
+                        <div class="flex-1">
+                            <p class="korean font-medium text-lg">${opt}</p>
+                            <p id="hint-${idx}" class="text-sm text-blue-600 mt-1 hidden italic">${data.optTrans[idx]}</p>
+                        </div>
+                    </button>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="quiz-card bg-white rounded-3xl shadow-xl overflow-hidden animate-fadeIn">
+                        <div class="bg-teal-50 p-6 border-b border-teal-100 flex justify-between items-center">
+                            <span class="bg-teal-600 text-white px-3 py-1 rounded-lg text-sm font-bold">សំណួរទី ${this.currentIndex + 1}</span>
+                            <button onclick="quizManager.speak('${data.audio}')" class="text-teal-600 hover:scale-110 transition-transform">
+                                <i class="fas fa-volume-up text-2xl"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="mb-6">
+                                <h3 id="question-text" class="korean text-xl font-bold text-gray-800 leading-relaxed whitespace-pre-line">${data.q}</h3>
+                                <p id="trans-text" class="mt-4 text-gray-600 hidden leading-relaxed border-l-4 border-orange-400 pl-4">${data.translation}</p>
+                            </div>
+                            
+                            <div id="options-grid" class="space-y-2">
+                                ${optionsHtml}
+                            </div>
+
+                            <div id="explanation-box" class="mt-6 p-5 bg-green-50 rounded-2xl border border-green-100 hidden">
+                                <h4 class="font-bold text-green-800 mb-2 flex items-center">
+                                    <i class="fas fa-check-circle mr-2"></i> ការពន្យល់៖
+                                </h4>
+                                <p class="text-green-900 text-sm leading-relaxed">${data.explain}</p>
+                                <button onclick="quizManager.next()" class="w-full mt-4 bg-teal-600 text-white font-bold py-3 rounded-xl shadow-lg">
+                                    សំណួរបន្ទាប់ <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            checkAnswer(idx) {
+                if (this.isAnswered) return;
+                this.isAnswered = true;
+                const data = quizData[this.currentIndex];
+                const isCorrect = idx === data.correct;
+                
+                if (isCorrect) this.score++;
+                this.userAnswers.push({ qIndex: this.currentIndex, userChoice: idx, correct: isCorrect });
+
+                const btns = document.querySelectorAll('.option-btn');
+                btns.forEach((btn, i) => {
+                    btn.disabled = true;
+                    if (i === data.correct) btn.classList.add('correct');
+                    else if (i === idx) btn.classList.add('incorrect');
+                });
+
+                document.getElementById('trans-text').classList.remove('hidden');
+                document.getElementById('explanation-box').classList.remove('hidden');
+                data.optTrans.forEach((t, i) => document.getElementById(`hint-${i}`).classList.remove('hidden'));
+                
+                document.getElementById('score-display').innerText = `ពិន្ទុ: ${this.score}/${quizData.length}`;
+            },
+
+            next() {
+                this.currentIndex++;
+                if (this.currentIndex < quizData.length) {
+                    this.renderQuestion();
+                } else {
+                    this.showResult();
+                }
+            },
+
+            usePowerUp(type) {
+                if (this.isAnswered) return;
+                const data = quizData[this.currentIndex];
+                
+                if (type === 'translate') {
+                    document.getElementById('trans-text').classList.toggle('hidden');
+                } else if (type === 'fiftyFifty') {
+                    const options = [0, 1, 2, 3].filter(i => i !== data.correct);
+                    options.sort(() => Math.random() - 0.5);
+                    options.slice(0, 2).forEach(idx => {
+                        document.getElementById(`opt-${idx}`).style.opacity = '0.3';
+                        document.getElementById(`opt-${idx}`).onclick = null;
+                    });
+                } else if (type === 'hint') {
+                    data.optTrans.forEach((t, i) => document.getElementById(`hint-${i}`).classList.remove('hidden'));
+                }
+            },
+
+            speak(text) {
+                const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=ko&client=tw-ob`;
+                const audio = new Audio(googleTtsUrl);
+                audio.play().catch(() => {
+                    const msg = new SpeechSynthesisUtterance();
+                    msg.text = text;
+                    msg.lang = 'ko-KR';
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            showResult() {
+                document.getElementById('powerups').classList.add('hidden');
+                const container = document.getElementById('quiz-container');
+                const percent = Math.round((this.score / quizData.length) * 100);
+                
+                let gradeMsg = "ព្យាយាមម្តងទៀត!";
+                let gradeColor = "text-red-600";
+                if (percent >= 80) { gradeMsg = "ល្អឥតខ្ចោះ!"; gradeColor = "text-green-600"; }
+                else if (percent >= 50) { gradeMsg = "ល្អបង្គួរ!"; gradeColor = "text-blue-600"; }
+
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl shadow-xl p-8 text-center animate-fadeIn">
+                        <h2 class="text-3xl font-bold mb-2">លទ្ធផលតេស្ត</h2>
+                        <div class="text-6xl font-black ${gradeColor} my-6">${percent}%</div>
+                        <p class="text-xl mb-6 font-bold">${gradeMsg}</p>
+                        <p class="text-gray-600 mb-8">អ្នកឆ្លើយត្រូវ ${this.score} ក្នុងចំណោម ${quizData.length} សំណួរ</p>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="location.reload()" class="bg-gray-100 text-gray-800 font-bold py-4 rounded-2xl hover:bg-gray-200 transition">
+                                ធ្វើតេស្តឡើងវិញ
+                            </button>
+                            <button onclick="quizManager.review()" class="bg-teal-600 text-white font-bold py-4 rounded-2xl hover:bg-teal-700 transition shadow-lg">
+                                ពិនិត្យចម្លើយ
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            review() {
+                const container = document.getElementById('quiz-container');
+                let reviewHtml = `<h2 class="text-2xl font-bold mb-6 px-2 text-teal-700">ត្រួតពិនិត្យឡើងវិញ</h2>`;
+                
+                this.userAnswers.forEach((ans, i) => {
+                    const data = quizData[ans.qIndex];
+                    reviewHtml += `
+                        <div class="bg-white rounded-2xl shadow-sm p-5 mb-4 border-l-8 ${ans.correct ? 'border-green-500' : 'border-red-500'}">
+                            <div class="flex justify-between mb-2">
+                                <span class="font-bold text-sm text-gray-500">សំណួរទី ${i + 1}</span>
+                                ${ans.correct ? '<i class="fas fa-check-circle text-green-500"></i>' : '<i class="fas fa-times-circle text-red-500"></i>'}
+                            </div>
+                            <p class="korean font-medium mb-2">${data.q.split('\n')[0]}</p>
+                            <div class="text-sm">
+                                <p class="text-teal-700 font-bold">ចម្លើយត្រូវ៖ ${data.options[data.correct]} (${data.optTrans[data.correct]})</p>
+                                ${!ans.correct ? `<p class="text-red-700">ចម្លើយរបស់អ្នក៖ ${data.options[ans.userChoice]}</p>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                reviewHtml += `<button onclick="location.reload()" class="w-full bg-teal-600 text-white font-bold py-4 rounded-2xl mt-4">ត្រឡប់ទៅដើម</button>`;
+                container.innerHTML = reviewHtml;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+
+    </script>
+</body>
+</html>
